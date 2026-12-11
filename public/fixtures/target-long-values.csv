@@ -1,0 +1,9 @@
+ID,Existing,Notes
+KEY001,Existing value 1,Note 1
+KEY002,This is an existing long value in the target that differs from the source and will create a conflict to test the conflict panel overflow IIIIIII,This is a long note in the target that will be overwritten JJJJJJJ
+KEY003,,Empty existing
+KEY004,Another existing long value that conflicts with source to test overflow in conflict panel KKKKKKK,Another long note LLLLLLL
+KEY005,Normal existing,Note 5
+KEY006,Existing value with different content than source to create conflict MMMMMMM,Note 6
+KEY007,Existing for empty source,Note 7
+KEY008,Final existing value NNNNNNN,Final note OOOOOOO

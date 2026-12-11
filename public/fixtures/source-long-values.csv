@@ -1,0 +1,9 @@
+ID,Value,Description
+KEY001,Normal value,Short description
+KEY002,This is a very long value that exceeds forty characters and should trigger truncation behavior in the preview table AAAAAAA,This is a very long description that also exceeds forty characters to test multiple columns with overflow behavior BBBBBBB
+KEY003,Another normal value,Short desc
+KEY004,Yet another extremely long value that goes well beyond the forty character limit and should show the expand icon in the cell for users to click and see the full value in a modal dialog CCCCCCCC,Another extremely long description that demonstrates the overflow behavior works across all columns in the preview table DDDDDDD
+KEY005,Short value,This is a moderately long description that exceeds forty chars
+KEY006,"This value has ""quotes"" and is very long exceeding forty characters for testing special characters in the overflow display EEEEEEE","Description with special chars: !@#$%^&*() and is very long to trigger truncation FFFFFFF"
+KEY007,,Empty value column
+KEY008,Final long value for testing the overflow component in the last row of this test fixture GGGGGGG,Final long description for testing all edge cases HHHHHHH
