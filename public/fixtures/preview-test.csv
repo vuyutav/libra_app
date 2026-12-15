@@ -1,0 +1,8 @@
+ID,Original,Source,Final
+A001,Old Value 1,New Value 1,New Value 1
+A002,Old Value 2,New Value 2,New Value 2
+A003,,New Value 3,New Value 3
+A004,Old Value 4,,
+B001,,,
+LONG_KEY_XXXXXXXXXX_LONG_KEY_XXXXXXXXXX,LONG VALUE THAT EXCEEDS 40 CHARACTERS,SHORT,SHORT
+A002,"Very Long Value in Original That Exceeds 40 Characters And Should Be Truncated","Another Very Long Value In Source",Another Very Long Value In Source
