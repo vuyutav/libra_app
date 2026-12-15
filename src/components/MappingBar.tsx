@@ -1,9 +1,13 @@
 // components/MappingBar.tsx - Stage 2 column mapping bar
 
 import { useCallback, useEffect, useRef } from 'react';
+import { motion, AnimatePresence, cubicBezier } from 'framer-motion';
 import type { ColumnMapping, SortMode, ParsedWorkbook } from '../pipeline/types';
 import { useTranslation } from '../lib/i18n';
 import { getColumnLetter, getColumnSample } from '../pipeline/columnUtils';
+import { useReducedMotion } from '../lib/useReducedMotion';
+
+const easeOutExpo = cubicBezier(0.16, 1, 0.3, 1);
 
 interface MappingBarProps {
   sourceWorkbook: ParsedWorkbook | null;
@@ -27,6 +31,7 @@ export function MappingBar({
   onSortModeChange
 }: MappingBarProps) {
   const { t } = useTranslation();
+  const reducedMotion = useReducedMotion();
   const sourceSheet = sourceWorkbook?.sheets[sourceSheetIndex];
   const targetSheet = targetWorkbook?.sheets[targetSheetIndex];
   
@@ -86,21 +91,21 @@ export function MappingBar({
   }
   
   return (
-    <div className="bg-white border border-gray-200 rounded-lg p-4 shadow-sm">
+    <div className="bg-surface-1 border border-border rounded-lg p-4 shadow-sm">
       {/* Legend */}
-      <p className="text-xs text-gray-500 mb-4">{t('columnPickerLegend')}</p>
+      <p className="text-xs text-text-muted tracking-tight mb-4">{t('columnPickerLegend')}</p>
       
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
         {/* Source Identifier Key */}
         <div>
-          <label htmlFor="source-key-col" className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor="source-key-col" className="block text-sm font-medium text-text-secondary mb-1">
             {t('sourceKeyLabel')}
           </label>
           <select
             id="source-key-col"
             value={mapping?.sourceKeyCol ?? ''}
             onChange={(e) => handleFieldChange('sourceKeyCol', e.target.value)}
-            className="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm"
+            className="w-full bg-surface-2 border border-border rounded-md px-3 py-2 text-sm text-text-primary focus:ring-2 focus:ring-accent focus:outline-none appearance-none cursor-pointer"
           >
             <option value="">{t('emptySample')}</option>
             {sourceHeaders.map((header, i) => {
@@ -118,14 +123,14 @@ export function MappingBar({
         
         {/* Target Identifier Key */}
         <div>
-          <label htmlFor="target-key-col" className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor="target-key-col" className="block text-sm font-medium text-text-secondary mb-1">
             {t('targetKeyLabel')}
           </label>
           <select
             id="target-key-col"
             value={mapping?.targetKeyCol ?? ''}
             onChange={(e) => handleFieldChange('targetKeyCol', e.target.value)}
-            className="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm"
+            className="w-full bg-surface-2 border border-border rounded-md px-3 py-2 text-sm text-text-primary focus:ring-2 focus:ring-accent focus:outline-none appearance-none cursor-pointer"
           >
             <option value="">{t('emptySample')}</option>
             {targetHeaders.map((header, i) => {
@@ -143,14 +148,14 @@ export function MappingBar({
         
         {/* Source Value Column */}
         <div>
-          <label htmlFor="source-value-col" className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor="source-value-col" className="block text-sm font-medium text-text-secondary mb-1">
             {t('sourceValueLabel')}
           </label>
           <select
             id="source-value-col"
             value={mapping?.sourceValueCol ?? ''}
             onChange={(e) => handleFieldChange('sourceValueCol', e.target.value)}
-            className="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm"
+            className="w-full bg-surface-2 border border-border rounded-md px-3 py-2 text-sm text-text-primary focus:ring-2 focus:ring-accent focus:outline-none appearance-none cursor-pointer"
           >
             <option value="">{t('emptySample')}</option>
             {sourceHeaders.map((header, i) => {
@@ -168,14 +173,14 @@ export function MappingBar({
         
         {/* Target Column to Fill */}
         <div>
-          <label htmlFor="target-fill-col" className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor="target-fill-col" className="block text-sm font-medium text-text-secondary mb-1">
             {t('targetFillLabel')}
           </label>
           <select
             id="target-fill-col"
             value={mapping?.targetFillCol ?? ''}
             onChange={(e) => handleFieldChange('targetFillCol', e.target.value)}
-            className="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm"
+            className="w-full bg-surface-2 border border-border rounded-md px-3 py-2 text-sm text-text-primary focus:ring-2 focus:ring-accent focus:outline-none appearance-none cursor-pointer"
           >
             <option value="">{t('emptySample')}</option>
             {targetHeaders.map((header, i) => {
@@ -193,15 +198,15 @@ export function MappingBar({
       </div>
       
       {/* Sort Toggle */}
-      <div className="border-t border-gray-200 pt-4">
-        <label htmlFor="sort-mode" className="block text-sm font-medium text-gray-700 mb-1">
+      <div className="border-t border-border-subtle pt-4">
+        <label htmlFor="sort-mode" className="block text-sm font-medium text-text-secondary mb-1">
           {t('sortLabel')}
         </label>
         <select
           id="sort-mode"
           value={sortMode}
           onChange={(e) => onSortModeChange(e.target.value as SortMode)}
-          className="rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm"
+          className="bg-surface-2 border border-border rounded-md px-3 py-2 text-sm text-text-primary focus:ring-2 focus:ring-accent focus:outline-none appearance-none cursor-pointer"
         >
           <option value="original">{t('sortOriginal')}</option>
           <option value="key_asc">{t('sortKeyAsc')}</option>
@@ -209,14 +214,24 @@ export function MappingBar({
       </div>
       
       {/* Status indicator */}
-      {isComplete && (
-        <div className="mt-4 flex items-center gap-2 text-sm text-green-600">
-          <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-            <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-          </svg>
-          {t('mappingConfigured')}
-        </div>
-      )}
+      <AnimatePresence mode="wait">
+        {isComplete && (
+          <motion.div
+            key="badge"
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.9 }}
+            transition={{
+              duration: reducedMotion ? 0 : 0.15,
+              ease: reducedMotion ? 'linear' : easeOutExpo,
+            }}
+            className="mt-4 flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-accent/10 text-accent text-xs font-medium border border-accent/20"
+          >
+            <div className="w-1.5 h-1.5 rounded-full bg-accent" />
+            {t('mappingConfigured')}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

@@ -12,11 +12,16 @@ import { SummaryCounters } from './components/SummaryCounters';
 import { ExportBar } from './components/ExportBar';
 import { Toast } from './components/Toast';
 import { LanguageProvider, useTranslation } from './lib/i18n';
+import { motion, AnimatePresence, cubicBezier } from 'framer-motion';
+import { useReducedMotion } from './lib/useReducedMotion';
+
+const easeOutExpo = cubicBezier(0.16, 1, 0.3, 1);
 
 function AppContent() {
   const { t, lang, setLang } = useTranslation();
   const [state, dispatch] = useReducer(appReducer, initialState);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
+  const reducedMotion = useReducedMotion();
 
   // Toast helpers
   const addToast = useCallback((message: string, type: ToastMessage['type'] = 'info') => {
@@ -85,214 +90,256 @@ function AppContent() {
   const canShowPreview = state.mapping && state.finalRows.length > 0;
   const canShowExport = state.mapping && state.finalRows.length > 0;
 
-  // Stage labels
-  const stageLabels = {
-    1: t('stageUpload'),
-    2: t('stageMap'),
-    3: t('stageConflicts'),
-    4: t('stagePreview'),
-    5: t('stageExport'),
+  // Stage labels (inlined per section header)
+
+  const headerVariants = {
+    hidden: { opacity: 0, y: -10 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: reducedMotion ? 0 : 0.4,
+        ease: easeOutExpo,
+      },
+    },
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 8 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: reducedMotion ? 0 : 0.4,
+        ease: easeOutExpo,
+        delay: reducedMotion ? 0 : 0.1,
+      },
+    },
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-20">
-        <div className="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between">
-            <h1 className="text-2xl font-bold text-gray-900">Monthly Reconciler</h1>
-            
-            <div className="flex items-center gap-6">
-              {/* Language Toggle */}
-              <div className="flex gap-2 items-center">
-                <span className="text-sm text-gray-600">{t('languageToggle')}:</span>
-                <button
-                  onClick={() => setLang('id')}
-                  className={`px-2 py-1 rounded ${lang === 'id' ? 'font-bold bg-blue-100 text-blue-700' : 'text-gray-500 hover:text-gray-700'}`}
-                  aria-label="Bahasa Indonesia"
-                >
-                  ID
-                </button>
-                <span className="text-gray-400">/</span>
-                <button
-                  onClick={() => setLang('en')}
-                  className={`px-2 py-1 rounded ${lang === 'en' ? 'font-bold bg-blue-100 text-blue-700' : 'text-gray-500 hover:text-gray-700'}`}
-                  aria-label="English"
-                >
-                  EN
-                </button>
-              </div>
-              
-              {/* Stage indicator */}
-              <div className="flex items-center gap-2 text-sm">
-                {([1, 2, 3, 4, 5] as const).map(stage => (
-                  <div
-                    key={stage}
-                    className={`
-                      w-8 h-8 rounded-full flex items-center justify-center font-medium
-                      ${state.currentStage === stage 
-                        ? 'bg-blue-600 text-white' 
-                        : state.currentStage > stage 
-                          ? 'bg-green-500 text-white' 
-                          : 'bg-gray-200 text-gray-500'}
-                    `}
-                    aria-label={stageLabels[stage]}
-                    title={stageLabels[stage]}
-                  >
-                    {state.currentStage > stage ? (
-                      <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                      </svg>
-                    ) : (
-                      stage
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </header>
+    <div className="bg-background text-text-primary min-h-screen font-sans text-sm">
+      <AnimatePresence initial={false}>
+        <motion.div
+          className="fixed top-0 left-0 right-0 h-16 border-b border-border bg-surface-1/95 backdrop-blur z-40 flex items-center justify-between px-6"
+          variants={headerVariants}
+          initial="hidden"
+          animate="visible"
+          exit="hidden"
+        >
+          <motion.div
+            className="flex items-center gap-3"
+            variants={itemVariants}
+            initial="hidden"
+            animate="visible"
+          >
+            <svg
+              className="w-6 h-6 text-accent"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="2" y="2" width="12" height="20" rx="2" ry="2" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="16" y1="10" x2="16" y2="14" />
+              <line x1="16" y1="18" x2="16" y2="22" />
+            </svg>
+            <span className="text-xl font-bold tracking-tight text-text-primary">
+              {t('appTitle')}
+            </span>
+          </motion.div>
 
-      {/* Main content */}
-      <main className="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8 space-y-6">
-        {/* Stage 1: File Upload */}
-        <section aria-labelledby="stage-1-heading">
-          <h2 id="stage-1-heading" className="text-lg font-semibold text-gray-900 mb-4">
-            1. {t('stageUpload')}
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {/* Source dropzone */}
-            <div>
-              <Dropzone
-                side="source"
-                workbook={state.sourceWorkbook}
-                onFileLoad={handleSourceLoad}
-                onWarning={(msg) => addToast(msg, 'warning')}
-                onError={(msg) => addToast(msg, 'error')}
-              />
-              {state.sourceWorkbook && (
-                <div className="mt-2">
-                  <SheetSelector
-                    label="source"
-                    workbook={state.sourceWorkbook}
-                    sheetIndex={state.sourceSheetIndex}
-                    onSheetChange={handleSourceSheetChange}
-                  />
-                </div>
-              )}
-            </div>
+          <motion.div
+            className="flex items-center gap-2 px-3 py-1.5 rounded-md border border-border bg-surface-2 text-sm font-medium text-text-secondary focus:ring-2 focus:ring-accent"
+            variants={itemVariants}
+            initial="hidden"
+            animate="visible"
+          >
+            <span className="text-text-muted">{t('languageToggle')}:</span>
+            <button
+              onClick={() => setLang('id')}
+              className={`px-2 py-1 rounded-sm text-xs font-medium transition-colors ${
+                lang === 'id'
+                  ? 'bg-accent text-text-primary'
+                  : 'text-text-secondary hover:text-text-primary hover:bg-surface-3'
+              }`}
+              aria-label="Bahasa Indonesia"
+            >
+              ID
+            </button>
+            <span className="text-text-muted border-l border-border ml-1 pl-1">/</span>
+            <button
+              onClick={() => setLang('en')}
+              className={`px-2 py-1 rounded-sm text-xs font-medium transition-colors ${
+                lang === 'en'
+                  ? 'bg-accent text-text-primary'
+                  : 'text-text-secondary hover:text-text-primary hover:bg-surface-3'
+              }`}
+              aria-label="English"
+            >
+              EN
+            </button>
+          </motion.div>
+        </motion.div>
 
-            {/* Target dropzone */}
-            <div>
-              <Dropzone
-                side="target"
-                workbook={state.targetWorkbook}
-                onFileLoad={handleTargetLoad}
-                onWarning={(msg) => addToast(msg, 'warning')}
-                onError={(msg) => addToast(msg, 'error')}
-              />
-              {state.targetWorkbook && (
-                <div className="mt-2">
-                  <SheetSelector
-                    label="target"
-                    workbook={state.targetWorkbook}
-                    sheetIndex={state.targetSheetIndex}
-                    onSheetChange={handleTargetSheetChange}
-                  />
-                </div>
-              )}
-            </div>
-          </div>
-        </section>
-
-        {/* Stage 2: Column Mapping */}
-        {canShowMapping && (
-          <section aria-labelledby="stage-2-heading">
-            <h2 id="stage-2-heading" className="text-lg font-semibold text-gray-900 mb-4">
-              2. {t('stageMap')}
+        <main className="pt-20 px-6 pb-12 max-w-7xl mx-auto space-y-8">
+          {/* Stage 1: File Upload */}
+          <section aria-labelledby="stage-1-heading">
+            <h2 id="stage-1-heading" className="text-lg font-semibold text-text-primary mb-4">
+              1. {t('stageUpload')}
             </h2>
-            <MappingBar
-              sourceWorkbook={state.sourceWorkbook}
-              targetWorkbook={state.targetWorkbook}
-              sourceSheetIndex={state.sourceSheetIndex}
-              targetSheetIndex={state.targetSheetIndex}
-              mapping={state.mapping}
-              sortMode={state.sortMode}
-              onMappingChange={handleMappingChange}
-              onSortModeChange={handleSortModeChange}
-            />
-          </section>
-        )}
-
-        {/* Stage 3: Conflict Review */}
-        {canShowConflicts && (
-          <section aria-labelledby="stage-3-heading">
-            <h2 id="stage-3-heading" className="text-lg font-semibold text-gray-900 mb-4">
-              3. {t('stageConflicts')}
-            </h2>
-            <ConflictPanel
-              conflicts={state.conflicts}
-              onChoiceChange={handleConflictChoice}
-              onBulkChoice={handleBulkConflictChoice}
-            />
-          </section>
-        )}
-
-        {/* Stage 4: Preview */}
-        {canShowPreview && (
-          <section aria-labelledby="stage-4-heading">
-            <h2 id="stage-4-heading" className="text-lg font-semibold text-gray-900 mb-4">
-              4. {t('stagePreview')}
-            </h2>
-            
-            {/* Summary and filter */}
-            <div className="flex items-center justify-between mb-4">
-              <SummaryCounters
-                filledCount={state.filledCount}
-                emptyCount={state.emptyCount}
-              />
-              
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={state.showEmptyOnly}
-                  onChange={handleToggleEmptyOnly}
-                  className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+            <motion.div
+              className="grid grid-cols-1 md:grid-cols-2 gap-4"
+              variants={{
+                hidden: { opacity: 0 },
+                visible: {
+                  opacity: 1,
+                  transition: {
+                    duration: reducedMotion ? 0 : 0.4,
+                    ease: easeOutExpo,
+                    staggerChildren: reducedMotion ? 0 : 0.08,
+                  },
+                },
+              }}
+              initial="hidden"
+              animate="visible"
+            >
+              {/* Source dropzone */}
+              <div>
+                <Dropzone
+                  side="source"
+                  workbook={state.sourceWorkbook}
+                  onFileLoad={handleSourceLoad}
+                  onWarning={(msg) => addToast(msg, 'warning')}
+                  onError={(msg) => addToast(msg, 'error')}
                 />
-                <span className="text-sm text-gray-700">{t('showEmptyOnly')}</span>
-              </label>
-            </div>
-            
-            <PreviewTable
-              rows={state.finalRows}
-              showEmptyOnly={state.showEmptyOnly}
-            />
-          </section>
-        )}
+                {state.sourceWorkbook && (
+                  <div className="mt-2">
+                    <SheetSelector
+                      label="source"
+                      workbook={state.sourceWorkbook}
+                      sheetIndex={state.sourceSheetIndex}
+                      onSheetChange={handleSourceSheetChange}
+                    />
+                  </div>
+                )}
+              </div>
 
-        {/* Stage 5: Export */}
-        {canShowExport && (
-          <section aria-labelledby="stage-5-heading">
-            <h2 id="stage-5-heading" className="text-lg font-semibold text-gray-900 mb-4">
-              5. {t('stageExport')}
-            </h2>
-            <ExportBar
-              targetWorkbook={state.targetWorkbook}
-              finalRows={state.finalRows}
-              fillCol={state.mapping?.targetFillCol ?? ''}
-              targetSheetIndex={state.targetSheetIndex}
-              fileName={state.targetWorkbook?.fileName ?? 'reconciled.xlsx'}
-              isExporting={state.isExporting}
-              onExportingChange={handleExportingChange}
-              onToast={handleToast}
-            />
+              {/* Target dropzone */}
+              <div>
+                <Dropzone
+                  side="target"
+                  workbook={state.targetWorkbook}
+                  onFileLoad={handleTargetLoad}
+                  onWarning={(msg) => addToast(msg, 'warning')}
+                  onError={(msg) => addToast(msg, 'error')}
+                />
+                {state.targetWorkbook && (
+                  <div className="mt-2">
+                    <SheetSelector
+                      label="target"
+                      workbook={state.targetWorkbook}
+                      sheetIndex={state.targetSheetIndex}
+                      onSheetChange={handleTargetSheetChange}
+                    />
+                  </div>
+                )}
+              </div>
+            </motion.div>
           </section>
-        )}
-      </main>
 
-      {/* Toast notifications */}
-      <Toast toasts={toasts} onDismiss={dismissToast} />
+          {/* Stage 2: Column Mapping */}
+          {canShowMapping && (
+            <section aria-labelledby="stage-2-heading">
+              <h2 id="stage-2-heading" className="text-lg font-semibold text-text-primary mb-4">
+                2. {t('stageMap')}
+              </h2>
+              <MappingBar
+                sourceWorkbook={state.sourceWorkbook}
+                targetWorkbook={state.targetWorkbook}
+                sourceSheetIndex={state.sourceSheetIndex}
+                targetSheetIndex={state.targetSheetIndex}
+                mapping={state.mapping}
+                sortMode={state.sortMode}
+                onMappingChange={handleMappingChange}
+                onSortModeChange={handleSortModeChange}
+              />
+            </section>
+          )}
+
+          {/* Stage 3: Conflict Review */}
+          {canShowConflicts && (
+            <section aria-labelledby="stage-3-heading">
+              <h2 id="stage-3-heading" className="text-lg font-semibold text-text-primary mb-4">
+                3. {t('stageConflicts')}
+              </h2>
+              <ConflictPanel
+                conflicts={state.conflicts}
+                onChoiceChange={handleConflictChoice}
+                onBulkChoice={handleBulkConflictChoice}
+              />
+            </section>
+          )}
+
+          {/* Stage 4: Preview */}
+          {canShowPreview && (
+            <section aria-labelledby="stage-4-heading">
+              <h2 id="stage-4-heading" className="text-lg font-semibold text-text-primary mb-4">
+                4. {t('stagePreview')}
+              </h2>
+
+              {/* Summary and filter */}
+              <div className="flex items-center justify-between mb-4">
+                <SummaryCounters
+                  filledCount={state.filledCount}
+                  emptyCount={state.emptyCount}
+                />
+
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={state.showEmptyOnly}
+                    onChange={handleToggleEmptyOnly}
+                    className="h-4 w-4 text-accent focus:ring-accent border-border-subtle rounded"
+                  />
+                  <span className="text-sm text-text-secondary">{t('showEmptyOnly')}</span>
+                </label>
+              </div>
+
+              <PreviewTable
+                rows={state.finalRows}
+                showEmptyOnly={state.showEmptyOnly}
+              />
+            </section>
+          )}
+
+          {/* Stage 5: Export */}
+          {canShowExport && (
+            <section aria-labelledby="stage-5-heading">
+              <h2 id="stage-5-heading" className="text-lg font-semibold text-text-primary mb-4">
+                5. {t('stageExport')}
+              </h2>
+              <ExportBar
+                targetWorkbook={state.targetWorkbook}
+                finalRows={state.finalRows}
+                fillCol={state.mapping?.targetFillCol ?? ''}
+                targetSheetIndex={state.targetSheetIndex}
+                fileName={state.targetWorkbook?.fileName ?? 'reconciled.xlsx'}
+                isExporting={state.isExporting}
+                onExportingChange={handleExportingChange}
+                onToast={handleToast}
+              />
+            </section>
+          )}
+        </main>
+
+        {/* Toast notifications */}
+        <Toast toasts={toasts} onDismiss={dismissToast} />
+      </AnimatePresence>
     </div>
   );
 }

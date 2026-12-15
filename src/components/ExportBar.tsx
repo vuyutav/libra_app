@@ -1,12 +1,14 @@
 // components/ExportBar.tsx - Stage 5 export and copy bar
 
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
+import { motion } from 'framer-motion';
 import type { ParsedWorkbook, FinalRow } from '../pipeline/types';
 import { buildExportWorkbook, workbookToCSV } from '../pipeline/buildExportWorkbook';
 import { copyToClipboard } from '../lib/clipboard';
 import { downloadBlob } from '../lib/download';
 import { toDisplayString } from '../pipeline/normalize';
 import { useTranslation } from '../lib/i18n';
+import { useReducedMotion } from '../lib/useReducedMotion';
 
 interface ExportBarProps {
   targetWorkbook: ParsedWorkbook | null;
@@ -19,6 +21,8 @@ interface ExportBarProps {
   onToast: (message: string, type: 'success' | 'error' | 'warning') => void;
 }
 
+const buttonBase = 'inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-md focus:ring-2 focus:ring-accent focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed';
+
 export function ExportBar({
   targetWorkbook,
   finalRows,
@@ -30,6 +34,8 @@ export function ExportBar({
   onToast
 }: ExportBarProps) {
   const { t } = useTranslation();
+  const reducedMotion = useReducedMotion();
+  const [copySuccess, setCopySuccess] = useState(false);
   
   const handleDownloadXLSX = useCallback(async () => {
     if (!targetWorkbook) return;
@@ -92,25 +98,29 @@ export function ExportBar({
     const success = await copyToClipboard(values);
     
     if (success) {
+      setCopySuccess(true);
+      setTimeout(() => setCopySuccess(false), 2000);
       onToast(t('toastCopied'), 'success');
     } else {
       onToast(t('toastCopyFailed'), 'error');
     }
   }, [finalRows, onToast, t]);
-
+  
   if (!targetWorkbook) {
     return null;
   }
 
   return (
-    <div className="bg-white border border-gray-200 rounded-lg p-4 shadow-sm">
+    <div className="bg-surface-1 border border-border rounded-lg p-4 shadow-sm">
       <div className="flex flex-wrap items-center gap-3">
         {/* Primary: Download XLSX */}
-        <button
+        <motion.button
           type="button"
           onClick={handleDownloadXLSX}
           disabled={isExporting}
-          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
+          whileHover={!reducedMotion ? { y: -2 } : {}}
+          whileTap={!reducedMotion ? { scale: 0.98 } : {}}
+          className={`${buttonBase} ${isExporting ? 'opacity-50 cursor-not-allowed' : 'bg-accent text-text-primary hover:bg-accent-hover hover:shadow-glow'}`}
         >
           {isExporting ? (
             <>
@@ -125,33 +135,43 @@ export function ExportBar({
               {t('exportXlsx')}
             </>
           )}
-        </button>
+        </motion.button>
         
         {/* Secondary: Download CSV */}
-        <button
+        <motion.button
           type="button"
           onClick={handleDownloadCSV}
           disabled={isExporting}
-          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
+          whileHover={!reducedMotion ? { y: -2 } : {}}
+          whileTap={!reducedMotion ? { scale: 0.98 } : {}}
+          className={`${buttonBase} ${isExporting ? 'opacity-50 cursor-not-allowed' : 'bg-surface-2 border border-border text-text-secondary hover:bg-surface-3 hover:text-text-primary'}`}
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
           </svg>
           {t('exportCsv')}
-        </button>
+        </motion.button>
         
         {/* Tertiary: Copy Final Column */}
-        <button
+        <motion.button
           type="button"
           onClick={handleCopyColumn}
           disabled={isExporting}
-          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
+          whileHover={!reducedMotion ? { y: -2 } : {}}
+          whileTap={!reducedMotion ? { scale: 0.98 } : {}}
+          className={`${buttonBase} ${isExporting ? 'opacity-50 cursor-not-allowed' : 'bg-surface-2 border border-border text-text-secondary hover:bg-surface-3 hover:text-text-primary'}`}
         >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-          </svg>
+          {copySuccess && !reducedMotion ? (
+            <svg className="w-4 h-4 text-success" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="3">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          ) : (
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+          )}
           {t('copyFinal')}
-        </button>
+        </motion.button>
       </div>
     </div>
   );

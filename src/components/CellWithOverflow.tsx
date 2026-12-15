@@ -1,9 +1,13 @@
 // components/CellWithOverflow.tsx - Truncated cell with tooltip and modal for long values
 
 import { useState, useRef, useEffect } from 'react';
+import { motion, cubicBezier } from 'framer-motion';
 import { useTranslation } from '../lib/i18n';
 import type { CellValue } from '../pipeline/types';
 import { copyToClipboard } from '../lib/clipboard';
+import { useReducedMotion } from '../lib/useReducedMotion';
+
+const easeOut = cubicBezier(0.25, 0.46, 0.45, 0.94);
 
 interface CellWithOverflowProps {
   value: CellValue;
@@ -12,6 +16,7 @@ interface CellWithOverflowProps {
 
 export function CellWithOverflow({ value, maxLength = 40 }: CellWithOverflowProps) {
   const { t } = useTranslation();
+  const reducedMotion = useReducedMotion();
   const [showTooltip, setShowTooltip] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [copySuccess, setCopySuccess] = useState(false);
@@ -77,7 +82,7 @@ export function CellWithOverflow({ value, maxLength = 40 }: CellWithOverflowProp
         <span className="truncate">{displayValue}</span>
         <button
           onClick={handleExpandClick}
-          className="text-blue-600 hover:text-blue-800 text-xs flex-shrink-0"
+          className="text-accent hover:text-accent-hover text-xs flex-shrink-0 transition-colors duration-fast ease-out"
           aria-label={t('showFullValue')}
           aria-expanded={showModal}
           type="button"
@@ -88,66 +93,84 @@ export function CellWithOverflow({ value, maxLength = 40 }: CellWithOverflowProp
       
       {/* Tooltip */}
       {showTooltip && (
-        <div
-          className="fixed z-50 bg-gray-900 text-white text-sm p-2 rounded shadow-lg max-w-md break-words pointer-events-none"
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: reducedMotion ? 0 : 0.15, ease: easeOut }}
+          className="fixed z-50 bg-surface-3 border border-border text-text-primary text-sm p-2 rounded-lg shadow-lg max-w-md break-words pointer-events-auto"
           style={{ top: tooltipPosition.top, left: tooltipPosition.left }}
         >
           {strValue}
-        </div>
+        </motion.div>
       )}
       
       {/* Modal */}
       {showModal && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50"
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{
+            duration: reducedMotion ? 0 : 0.25,
+            ease: easeOut,
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
           onClick={handleModalClose}
           role="dialog"
           aria-modal="true"
           aria-labelledby="cell-modal-title"
         >
-          <div
-            className="bg-white rounded-lg p-6 max-w-2xl w-full mx-4 shadow-xl"
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 20 }}
+            transition={{
+              duration: reducedMotion ? 0 : 0.25,
+              ease: easeOut,
+            }}
+            className="bg-surface-1 border border-border rounded-xl shadow-lg p-6 max-w-2xl w-full mx-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex justify-between items-start mb-4">
-              <h3 id="cell-modal-title" className="text-lg font-semibold">
+              <h3 id="cell-modal-title" className="text-lg font-semibold text-text-primary">
                 {t('showFullValue')}
               </h3>
               <button
                 onClick={handleModalClose}
-                className="text-gray-500 hover:text-gray-700 text-xl leading-none"
+                className="text-text-muted hover:text-text-primary text-accent text-xl leading-none focus:ring-2 focus:ring-accent focus:outline-none"
                 aria-label={t('closeModal')}
                 type="button"
               >
                 ✕
               </button>
             </div>
-            <div className="mb-4 p-4 bg-gray-50 rounded border border-gray-200 max-h-96 overflow-y-auto break-words whitespace-pre-wrap font-mono text-sm">
+            <div className="mb-4 p-4 bg-surface-2 rounded border border-border-subtle max-h-96 overflow-y-auto break-words whitespace-pre-wrap font-mono text-sm text-text-secondary">
               {strValue}
             </div>
             <div className="flex justify-end gap-2 items-center">
               {copySuccess && (
-                <span className="text-green-600 text-sm" role="status" aria-live="polite">
+                <span className="text-success text-sm" role="status" aria-live="polite">
                   {t('valueCopied')}
                 </span>
               )}
               <button
                 onClick={handleCopy}
-                className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="px-4 py-2 bg-accent text-text-primary rounded-md hover:bg-accent-hover hover:shadow-glow focus:outline-none focus:ring-2 focus:ring-accent transition-colors duration-fast ease-out"
                 type="button"
               >
                 {t('copyValue')}
               </button>
               <button
                 onClick={handleModalClose}
-                className="px-4 py-2 bg-gray-200 text-gray-800 rounded hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-400"
+                className="px-4 py-2 bg-surface-2 border border-border text-text-primary rounded-md hover:bg-surface-3 focus:outline-none focus:ring-2 focus:ring-accent transition-colors duration-fast ease-out"
                 type="button"
               >
                 {t('closeModal')}
               </button>
             </div>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       )}
     </>
   );

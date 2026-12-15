@@ -6,6 +6,7 @@ export type Language = 'id' | 'en';
 
 export const translations = {
   id: {
+    appTitle: 'Monthly Reconciler',
     languageToggle: 'Bahasa',
     sourceFileLabel: 'File Sumber',
     targetFileLabel: 'File Target / Master',
@@ -37,6 +38,8 @@ export const translations = {
     previewOriginalHeader: 'Nilai Target Asli',
     previewSourceHeader: 'Nilai Sumber',
     previewFinalHeader: 'Kolom Output Akhir',
+    badgeFilled: 'Terisi',
+    badgeEmpty: 'Kosong',
     badgeNoMatch: 'Tidak cocok',
     badgeSourceBlank: 'Sumber kosong',
     exportXlsx: 'Unduh File yang Diperbarui (.xlsx)',
@@ -75,6 +78,7 @@ export const translations = {
     valueCopied: 'Nilai tersalin!',
   },
   en: {
+    appTitle: 'Monthly Reconciler',
     languageToggle: 'Language',
     sourceFileLabel: 'Source File',
     targetFileLabel: 'Target / Master File',
@@ -106,6 +110,8 @@ export const translations = {
     previewOriginalHeader: 'Original Target Value',
     previewSourceHeader: 'Source Value',
     previewFinalHeader: 'Final Output Column',
+    badgeFilled: 'Filled',
+    badgeEmpty: 'Empty',
     badgeNoMatch: 'No match',
     badgeSourceBlank: 'Source blank',
     exportXlsx: 'Download Updated File (.xlsx)',

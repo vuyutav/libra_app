@@ -1,9 +1,11 @@
 // components/Dropzone.tsx - Stage 1 file dropzone (reusable L/R)
 
 import { useCallback, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
 import type { ParsedWorkbook } from '../pipeline/types';
 import { parseFile, getParseWarnings } from '../pipeline/parseFile';
 import { useTranslation } from '../lib/i18n';
+import { useReducedMotion } from '../lib/useReducedMotion';
 
 interface DropzoneProps {
   side: 'source' | 'target';
@@ -23,6 +25,7 @@ export function Dropzone({
   disabled = false
 }: DropzoneProps) {
   const { t } = useTranslation();
+  const reducedMotion = useReducedMotion();
   const [isDragging, setIsDragging] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -104,15 +107,24 @@ export function Dropzone({
     return wb.sheets.reduce((sum, s) => sum + s.rowCount, 0);
   };
 
+  const baseClasses = `
+    rounded-lg p-6 text-center cursor-pointer min-h-[120px] flex flex-col justify-center
+    transition-all duration-fast ease-out
+  `;
+
+  const dragClasses = isDragging
+    ? 'border-accent shadow-glow bg-surface-2'
+    : 'border-border hover:border-text-muted';
+
+  const stateClasses = disabled
+    ? 'opacity-50 cursor-not-allowed'
+    : workbook
+      ? 'border-success bg-surface-2'
+      : 'border-border bg-surface-1';
+
   return (
-    <div
-      className={`
-        border-2 border-dashed rounded-lg p-6 text-center cursor-pointer
-        transition-colors duration-200 min-h-[120px] flex flex-col justify-center
-        ${isDragging ? 'border-blue-500 bg-blue-50' : 'border-gray-300 hover:border-gray-400'}
-        ${disabled ? 'opacity-50 cursor-not-allowed' : ''}
-        ${workbook ? 'border-green-500 bg-green-50' : ''}
-      `}
+    <motion.div
+      className={`${baseClasses} ${dragClasses} ${stateClasses}`}
       onDrop={handleDrop}
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
@@ -126,6 +138,8 @@ export function Dropzone({
           handleClick();
         }
       }}
+      whileHover={!disabled && !reducedMotion ? { scale: 1.01 } : {}}
+      whileTap={!disabled && !reducedMotion ? { scale: 0.98 } : {}}
     >
       <input
         ref={inputRef}
@@ -138,24 +152,25 @@ export function Dropzone({
       
       {isLoading ? (
         <div className="flex items-center justify-center gap-2">
-          <div className="animate-spin h-5 w-5 border-2 border-blue-500 border-t-transparent rounded-full" />
-          <span className="text-gray-600">{t('loading')}</span>
+          <div className="animate-spin h-5 w-5 border-2 border-accent border-t-transparent rounded-full" />
+          <span className="text-text-secondary">{t('loading')}</span>
         </div>
       ) : workbook ? (
-        <div>
-          <div className="font-medium text-gray-900">{workbook.fileName}</div>
-          <div className="text-sm text-gray-500 mt-1">
+        <div className="flex flex-col items-center gap-1">
+          <div className="w-2 h-2 rounded-full bg-success" />
+          <div className="font-medium text-text-primary">{workbook.fileName}</div>
+          <div className="text-sm text-text-muted mt-1">
             {t('fileLoaded', { fileName: workbook.fileName, rowCount: getTotalRows(workbook) })}
           </div>
         </div>
       ) : (
-        <div>
-          <div className="font-medium text-gray-700">{label}</div>
-          <div className="text-sm text-gray-500 mt-1">
+        <div className="flex flex-col items-center gap-1">
+          <div className="font-medium text-text-primary">{label}</div>
+          <div className="text-sm text-text-muted mt-1">
             {t('dropzoneHint')}
           </div>
         </div>
       )}
-    </div>
+    </motion.div>
   );
 }
